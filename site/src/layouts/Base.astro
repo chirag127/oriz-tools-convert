@@ -1,0 +1,30 @@
+---
+import '../styles/global.css'
+import BaseLayout from '@chirag127/oriz-shell/BaseLayout.astro'
+import Footer from '@chirag127/oriz-shell/Footer.astro'
+import Header from '@chirag127/oriz-shell/Header.astro'
+import Sidebar from '@chirag127/oriz-shell/Sidebar.astro'
+import { BASE, TOOLS, toolHref } from '../lib/tools'
+
+interface Props {
+  title: string
+  description: string
+  breadcrumbs?: { label: string; href: string }[]
+  jsonLd?: Record<string, unknown>[]
+}
+const { title, description, breadcrumbs = [], jsonLd = [] } = Astro.props
+const items = TOOLS.map((t) => ({ label: t.name, href: toolHref(t.id) }))
+const nav = [
+  { label: 'All tools', href: '/tools/' },
+  { label: 'Convert', href: BASE },
+]
+---
+<BaseLayout title={title} description={description} siteName="Oriz Convert" siteUrl="https://oriz.in" jsonLd={jsonLd} breadcrumbs={breadcrumbs}>
+  <Fragment slot="head">
+    <link rel="icon" href={`${BASE}favicon.svg`} type="image/svg+xml" />
+  </Fragment>
+  <Header slot="header" name="Oriz Convert" homeHref={BASE} section="Convert" nav={nav} tools={items} />
+  <Sidebar slot="sidebar" items={items} label="Convert tools" />
+  <slot />
+  <Footer slot="footer" name="Oriz Convert" blurb="Convert data, units, number bases, time zones, spreadsheets and Markdown in your browser. Nothing is uploaded." sectionTitle="Convert" links={nav} toolsTitle="Tools" tools={items} credit="Runs in your browser." />
+</BaseLayout>

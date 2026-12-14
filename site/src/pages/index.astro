@@ -1,0 +1,24 @@
+---
+import Base from '../layouts/Base.astro'
+import { BASE, TOOLS, toolHref } from '../lib/tools'
+---
+<Base
+  title="Convert tools - data, units, number bases, time zones | Oriz"
+  description="Free converters that run in your browser: CSV, JSON, YAML, XML, units, number bases, time zones, spreadsheets, Markdown and HTML."
+  breadcrumbs={[{ label: 'Tools', href: '/tools/' }, { label: 'Convert', href: BASE }]}
+>
+  <div class="space-y-2">
+    <h1 class="text-3xl font-bold tracking-tight sm:text-4xl">Convert tools</h1>
+    <p class="text-lg text-muted-foreground">Convert data, units, numbers, times and documents. Everything runs in your browser.</p>
+  </div>
+  <ul class="mt-8 grid gap-4 sm:grid-cols-2">
+    {TOOLS.map((t) => (
+      <li>
+        <a href={toolHref(t.id)} class="flex h-full flex-col gap-1 rounded-lg border p-4 transition-colors hover:bg-muted">
+          <span class="font-semibold">{t.name}</span>
+          <span class="text-sm text-muted-foreground">{t.tagline}</span>
+        </a>
+      </li>
+    ))}
+  </ul>
+</Base>

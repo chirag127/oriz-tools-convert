@@ -1,0 +1,38 @@
+---
+import ToolPage from '@chirag127/oriz-shell/ToolPage.astro'
+import { BASE, getTool, toolHref, type ToolId } from '../lib/tools'
+import Base from './Base.astro'
+
+interface Props {
+  id: ToolId
+}
+const { id } = Astro.props
+const t = getTool(id)
+const related = t.related.map((r) => {
+  const x = getTool(r)
+  return { name: x.name, tagline: x.tagline, href: toolHref(r) }
+})
+const url = new URL(toolHref(id), 'https://oriz.in').href
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'SoftwareApplication',
+    name: t.name,
+    applicationCategory: 'UtilitiesApplication',
+    operatingSystem: 'Web',
+    url,
+    description: t.description,
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  },
+]
+const breadcrumbs = [
+  { label: 'Tools', href: '/tools/' },
+  { label: 'Convert', href: BASE },
+  { label: t.name, href: toolHref(id) },
+]
+---
+<Base title={t.title} description={t.description} breadcrumbs={breadcrumbs} jsonLd={jsonLd}>
+  <ToolPage name={t.name} tagline={t.tagline} steps={t.steps} faqs={t.faqs} related={related}>
+    <slot />
+  </ToolPage>
+</Base>
