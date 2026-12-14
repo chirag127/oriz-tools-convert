@@ -34,6 +34,26 @@ describe('dataformats', () => {
     expect(back).toEqual(src)
   })
 
+  it('wraps an array in a root element for xml', async () => {
+    const xml = await serializeData([{ a: 1, b: 2 }, { a: 3, b: 4 }], 'xml')
+    expect(xml).toContain('<root>')
+    expect(xml).toContain('<item>')
+    expect(xml).not.toMatch(/<\/?\d/)
+    const back = (await parseData(xml, 'xml')) as { root: { item: unknown[] } }
+    expect(back.root.item).toEqual([{ a: 1, b: 2 }, { a: 3, b: 4 }])
+  })
+
+  it('wraps a multi-key object in a root element for xml', async () => {
+    const xml = await serializeData({ a: 1, b: 2 }, 'xml')
+    expect(xml).toContain('<root>')
+    expect(xml).toContain('<b>2</b>')
+  })
+
+  it('csv to xml gives valid tag names', async () => {
+    const xml = await convertData('a,b\n1,2\n3,4', 'csv', 'xml')
+    expect(xml).not.toMatch(/<\/?\d/)
+  })
+
   it('rejects invalid json', async () => {
     await expect(parseData('{bad', 'json')).rejects.toThrow()
   })

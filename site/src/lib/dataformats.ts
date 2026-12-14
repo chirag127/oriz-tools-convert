@@ -29,6 +29,21 @@ export async function parseData(text: string, format: DataFormat): Promise<unkno
   }
 }
 
+/**
+ * XML needs exactly one root element with valid tag names. Arrays and multi-key
+ * objects would otherwise produce tags like <0>. Wrap them in <root>, and arrays
+ * as repeated <item> elements.
+ */
+function toXmlTree(value: unknown): unknown {
+  if (Array.isArray(value)) return { root: { item: value } }
+  if (value !== null && typeof value === 'object') {
+    const keys = Object.keys(value as object)
+    if (keys.length === 1 && !keys[0].startsWith('@_')) return value
+    return { root: value }
+  }
+  return { root: value }
+}
+
 /** Serialize a JS value to the target format. Async (lazy-loads the serializer). */
 export async function serializeData(value: unknown, format: DataFormat): Promise<string> {
   switch (format) {
@@ -46,7 +61,7 @@ export async function serializeData(value: unknown, format: DataFormat): Promise
     case 'xml': {
       const { XMLBuilder } = await import('fast-xml-parser')
       const builder = new XMLBuilder({ ignoreAttributes: false, attributeNamePrefix: '@_', format: true, indentBy: '  ' })
-      return builder.build(value)
+      return builder.build(toXmlTree(value))
     }
   }
 }
