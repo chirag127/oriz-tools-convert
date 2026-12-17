@@ -4,7 +4,7 @@
   "version": "1.0.0",
   "private": true,
   "description": "Oriz convert tools: data formats, units, number bases, time zones, spreadsheets, Markdown and HTML. All in the browser.",
-  "license": "MIT",
+  "license": "AGPL-3.0-or-later",
   "author": "Chirag Singhal",
   "scripts": {
     "dev": "astro dev",
