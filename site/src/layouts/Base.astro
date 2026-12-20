@@ -1,10 +1,7 @@
 ---
 import '../styles/global.css'
-import BaseLayout from '@chirag127/oriz-shell/BaseLayout.astro'
-import Footer from '@chirag127/oriz-shell/Footer.astro'
-import Header from '@chirag127/oriz-shell/Header.astro'
-import Sidebar from '@chirag127/oriz-shell/Sidebar.astro'
-import { BASE, TOOLS, toolHref } from '../lib/tools'
+import PageFrame from '@chirag127/oriz-shell/PageFrame.astro'
+import { BASE, TOOLS, type ToolId, toolHref } from '../lib/tools'
 
 interface Props {
   title: string
@@ -13,18 +10,41 @@ interface Props {
   jsonLd?: Record<string, unknown>[]
 }
 const { title, description, breadcrumbs = [], jsonLd = [] } = Astro.props
-const items = TOOLS.map((t) => ({ label: t.name, href: toolHref(t.id) }))
-const nav = [
-  { label: 'All tools', href: '/tools/' },
-  { label: 'Convert', href: BASE },
-]
+const name = 'Oriz Convert'
+const link = (id: ToolId) => ({ label: TOOLS.find((t) => t.id === id)?.name ?? id, href: toolHref(id) })
+const items = TOOLS.map((t) => link(t.id))
+// Header: section home only. The convert tools sit in the sidebar and under "More tools".
+const nav = [{ label: 'Convert tools', href: BASE }]
+const more = [...items, { label: 'All Oriz tools', href: '/tools/' }]
+const sidebar = {
+  label: 'Convert tools',
+  items: [{ label: 'All convert tools', href: BASE }],
+  groups: [
+    { label: 'Data and documents', items: [link('data'), link('spreadsheet'), link('markdown-html')] },
+    { label: 'Numbers, units and time', items: [link('units'), link('number-base'), link('time-zone')] },
+    { label: 'More', items: [{ label: 'All Oriz tools', href: '/tools/' }] },
+  ],
+}
 ---
-<BaseLayout title={title} description={description} siteName="Oriz Convert" siteUrl="https://oriz.in" jsonLd={jsonLd} breadcrumbs={breadcrumbs}>
-  <Fragment slot="head">
-    <link rel="icon" href={`${BASE}favicon.svg`} type="image/svg+xml" />
-  </Fragment>
-  <Header slot="header" name="Oriz Convert" homeHref={BASE} section="Convert" nav={nav} tools={items} />
-  <Sidebar slot="sidebar" items={items} label="Convert tools" />
+<PageFrame
+  title={title}
+  description={description}
+  siteName={name}
+  siteUrl="https://oriz.in"
+  jsonLd={jsonLd}
+  breadcrumbs={breadcrumbs}
+  header={{ name, homeHref: BASE, section: 'Convert', nav, tools: more }}
+  sidebar={sidebar}
+  footer={{
+    name,
+    blurb: 'Convert data, units, number bases, time zones, spreadsheets and Markdown in your browser. Nothing is uploaded.',
+    sectionTitle: 'Links',
+    links: [...nav, { label: 'All Oriz tools', href: '/tools/' }],
+    toolsTitle: 'Convert tools',
+    tools: items,
+    credit: 'Runs in your browser.',
+  }}
+>
+  <link slot="head" rel="icon" href={`${BASE}favicon.svg`} type="image/svg+xml" />
   <slot />
-  <Footer slot="footer" name="Oriz Convert" blurb="Convert data, units, number bases, time zones, spreadsheets and Markdown in your browser. Nothing is uploaded." sectionTitle="Convert" links={nav} toolsTitle="Tools" tools={items} credit="Runs in your browser." />
-</BaseLayout>
+</PageFrame>

@@ -1,5 +1,7 @@
 ---
+import CardGrid from '@chirag127/oriz-shell/CardGrid.astro'
 import ToolPage from '@chirag127/oriz-shell/ToolPage.astro'
+import { toolCards } from '../lib/cards'
 import { BASE, getTool, toolHref, type ToolId } from '../lib/tools'
 import Base from './Base.astro'
 
@@ -8,10 +10,8 @@ interface Props {
 }
 const { id } = Astro.props
 const t = getTool(id)
-const related = t.related.map((r) => {
-  const x = getTool(r)
-  return { name: x.name, tagline: x.tagline, href: toolHref(r) }
-})
+// Related tools use the kit link cards (ToolPage's own related list is left empty).
+const related = toolCards(t.related)
 const url = new URL(toolHref(id), 'https://oriz.in').href
 const jsonLd = [
   {
@@ -32,7 +32,13 @@ const breadcrumbs = [
 ]
 ---
 <Base title={t.title} description={t.description} breadcrumbs={breadcrumbs} jsonLd={jsonLd}>
-  <ToolPage name={t.name} tagline={t.tagline} steps={t.steps} faqs={t.faqs} related={related}>
+  <ToolPage name={t.name} tagline={t.tagline} steps={t.steps} faqs={t.faqs}>
     <slot />
   </ToolPage>
+  {related.length > 0 && (
+    <section aria-labelledby="related" class="mt-12 space-y-4">
+      <h2 id="related" class="text-2xl font-semibold">Related tools</h2>
+      <CardGrid items={related} label="Related tools" />
+    </section>
+  )}
 </Base>
