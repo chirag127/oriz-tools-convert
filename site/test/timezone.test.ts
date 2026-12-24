@@ -23,6 +23,12 @@ describe('timezone', () => {
     const utc = wallToUtc(parseWall('2026-03-08', '02:30'), 'America/New_York');
     expect(new Date(utc).toISOString()).toBe('2026-03-08T07:30:00.000Z');
   });
+  it('rejects nonexistent calendar dates instead of normalizing them', () => {
+    for (const date of ['2026-02-29', '2026-02-31', '2026-04-31']) {
+      expect(() => convertTimeZone(date, '09:00', 'UTC', ['UTC'])).toThrow(/range/);
+    }
+    expect(convertTimeZone('2024-02-29', '09:00', 'UTC', ['UTC'])[0].date).toBe('2024-02-29');
+  });
   it('rejects bad input and zones', () => {
     expect(() => parseWall('15-01-2026', '9:00')).toThrow();
     expect(() => convertTimeZone('2026-01-15', '09:00', 'Nope/Zone', ['UTC'])).toThrow();

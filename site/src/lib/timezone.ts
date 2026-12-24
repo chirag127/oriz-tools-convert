@@ -98,7 +98,9 @@ export function parseWall(date: string, time: string): WallTime {
   const t = /^(\d{2}):(\d{2})$/.exec(time);
   if (!d || !t) throw new Error('Enter a date as YYYY-MM-DD and a time as HH:MM.');
   const w = { year: +d[1], month: +d[2], day: +d[3], hour: +t[1], minute: +t[2] };
-  if (w.month < 1 || w.month > 12 || w.day < 1 || w.day > 31 || w.hour > 23 || w.minute > 59) {
+  const leap = w.year % 4 === 0 && (w.year % 100 !== 0 || w.year % 400 === 0);
+  const daysInMonth = [31, leap ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+  if (w.month < 1 || w.month > 12 || w.day < 1 || w.day > daysInMonth[w.month - 1] || w.hour > 23 || w.minute > 59) {
     throw new Error('That date or time is out of range.');
   }
   return w;

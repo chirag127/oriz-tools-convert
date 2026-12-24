@@ -29,9 +29,9 @@ describe('kit shell in the built pages', () => {
     expect(html).toContain('data-oriz-frame-grid');
     expect(html).toMatch(/<nav aria-label="Convert tools" class="hidden w-56 shrink-0 border-r/);
     expect(html).toContain('data-oriz-sidebar-heading');
-    expect(html).toContain('AGPL-3.0-or-later');
+    expect(html).toContain('MIT');
     expect(html).toContain('href="/legal/cookies/">Cookies</a>');
-    expect(html).not.toMatch(/\bMIT\b/);
+    expect(html).not.toMatch(/\bAGPL\b/);
     expect(html).not.toContain('Cookie policy');
   });
 

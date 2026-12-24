@@ -5,19 +5,16 @@ const DIGITS = '0123456789abcdefghijklmnopqrstuvwxyz'
 /** Parse a string in the given base to a BigInt. Throws on invalid digit. */
 export function parseInBase(input: string, base: number): bigint {
   if (base < 2 || base > 36) throw new Error(`base must be 2..36, got ${base}`)
-  const s = input.trim().toLowerCase().replace(/^0[bxo]/, (m) => {
+  let body = input.trim().toLowerCase()
+  const neg = body.startsWith('-')
+  if (neg) body = body.slice(1)
+  body = body.replace(/^0[bxo]/, (m) => {
     // strip common prefixes only when they match the base
     if (m === '0x' && base === 16) return ''
     if (m === '0b' && base === 2) return ''
     if (m === '0o' && base === 8) return ''
     return m
   })
-  let neg = false
-  let body = s
-  if (body.startsWith('-')) {
-    neg = true
-    body = body.slice(1)
-  }
   if (body === '') throw new Error('empty number')
   let acc = 0n
   const b = BigInt(base)

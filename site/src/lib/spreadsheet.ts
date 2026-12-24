@@ -13,9 +13,11 @@ export function parseCsvGrid(text: string): Grid {
   let row: Cell[] = [];
   let field = '';
   let quoted = false;
+  let fieldStarted = false;
   const flush = () => {
     row.push(field);
     field = '';
+    fieldStarted = false;
   };
   for (let i = 0; i < text.length; i++) {
     const ch = text[i];
@@ -26,7 +28,10 @@ export function parseCsvGrid(text: string): Grid {
           i++;
         } else quoted = false;
       } else field += ch;
-    } else if (ch === '"') quoted = true;
+    } else if (ch === '"') {
+      quoted = true;
+      fieldStarted = true;
+    }
     else if (ch === ',') flush();
     else if (ch === '\n' || ch === '\r') {
       if (ch === '\r' && text[i + 1] === '\n') i++;
@@ -35,7 +40,8 @@ export function parseCsvGrid(text: string): Grid {
       row = [];
     } else field += ch;
   }
-  if (field !== '' || row.length) {
+  if (quoted) throw new Error('Unterminated quoted CSV field.');
+  if (fieldStarted || field !== '' || row.length) {
     flush();
     rows.push(row);
   }
@@ -64,15 +70,17 @@ export function gridToCsv(grid: Grid): string {
 /** First row is the header. Empty headers become "column_N". Duplicate headers get a numeric suffix. */
 export function gridToObjects(grid: Grid): Record<string, Cell>[] {
   if (grid.length === 0) return [];
-  const seen = new Map<string, number>();
+  const seen = new Set<string>();
   const headers = grid[0].map((h, i) => {
     const base = cellText(h).trim() || `column_${i + 1}`;
-    const n = seen.get(base) ?? 0;
-    seen.set(base, n + 1);
-    return n === 0 ? base : `${base}_${n + 1}`;
+    let header = base;
+    let suffix = 2;
+    while (seen.has(header)) header = `${base}_${suffix++}`;
+    seen.add(header);
+    return header;
   });
   return grid.slice(1).map(r => {
-    const o: Record<string, Cell> = {};
+    const o: Record<string, Cell> = Object.create(null);
     headers.forEach((h, i) => {
       o[h] = r[i] ?? null;
     });

@@ -25,6 +25,22 @@ describe('spreadsheet', () => {
     expect(o).toEqual([{ id: 1, column_2: 'a', id_2: 'b' }]);
     expect(JSON.parse(gridToJson([['n'], [5]]))).toEqual([{ n: 5 }]);
   });
+  it('preserves every column when literal and generated headers collide', () => {
+    const row = gridToObjects([['id', 'id', 'id_2', '', 'column_4'], [1, 2, 3, 4, 5]])[0];
+    expect(Object.keys(row)).toHaveLength(5);
+    expect(Object.values(row)).toEqual([1, 2, 3, 4, 5]);
+    expect(row.id).toBe(1);
+  });
+  it('exports a __proto__ column as ordinary JSON data', () => {
+    expect(JSON.parse(gridToJson([['__proto__', 'constructor'], ['kept', 'also kept']]))).toEqual([
+      { ['__proto__']: 'kept', constructor: 'also kept' },
+    ]);
+  });
+  it('preserves a final quoted empty field and rejects unterminated quotes', () => {
+    expect(parseCsvGrid('""')).toEqual([['']]);
+    expect(parseCsvGrid('a\n""')).toEqual([['a'], ['']]);
+    expect(() => parseCsvGrid('a\n"unfinished')).toThrow(/quote/i);
+  });
   it('empty grid gives empty list', () => {
     expect(gridToObjects([])).toEqual([]);
   });

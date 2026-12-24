@@ -15,6 +15,12 @@ describe('bases', () => {
     expect(parseInBase('0b1010', 2)).toBe(10n)
   })
 
+  it('combines a negative sign with matching prefixes', () => {
+    expect(convertBases('-0xff', 16).decimal).toBe('-255')
+    expect(parseInBase('-0b1010', 2)).toBe(-10n)
+    expect(parseInBase('-0o10', 8)).toBe(-8n)
+    expect(() => parseInBase('-0x', 16)).toThrow(/empty/)
+  })
   it('handles big numbers via BigInt', () => {
     const big = '123456789012345678901234567890'
     expect(toBase(parseInBase(big, 10), 10)).toBe(big)
